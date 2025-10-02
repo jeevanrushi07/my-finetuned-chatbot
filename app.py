@@ -1,7 +1,7 @@
+import os
 from fastapi import FastAPI
 from pydantic import BaseModel
 from transformers import pipeline
-
 # load your fine-tuned model
 pipe = pipeline("text-generation", model="jeevanrushi07/my-finetuned-chatbot",use_auth_token=os.getenv("HUGGINGFACE_HUB_TOKEN"))
 
