@@ -1,16 +1,21 @@
 import os
 from fastapi import FastAPI
-from pydantic import BaseModel
 from transformers import pipeline
-# load your fine-tuned model
-pipe = pipeline("text-generation", model="jeevanrushi07/my-finetuned-chatbot",use_auth_token=os.getenv("HUGGINGFACE_HUB_TOKEN"))
 
 app = FastAPI()
 
-class Query(BaseModel):
-    text: str
+# Load model from Hugging Face
+pipe = pipeline(
+    "text-generation",
+    model="jeevanrushi07/my-finetuned-chatbot",
+    token=os.getenv("HUGGINGFACE_HUB_TOKEN")  # use token
+)
 
-@app.post("/predict")
-def predict(query: Query):
-    result = pipe(query.text, max_new_tokens=128, temperature=0.7)
+@app.get("/")
+def home():
+    return {"message": "API is running 🚀"}
+
+@app.get("/generate")
+def generate(prompt: str):
+    result = pipe(prompt, max_length=100, num_return_sequences=1)
     return {"response": result[0]["generated_text"]}
